@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mason Burrell — Video & Audio Production</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f0e8;
+    --cream: #ede8dc;
+    --red: #e63222;
+    --dim: #2a2a2a;
+    --muted: #888;
+    --border: rgba(245,240,232,0.1);
+  }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+background: var(--black);
+color: var(--white);
+font-family: 'DM Sans', sans-serif;
+font-weight: 300;
+overflow-x: hidden;
+cursor: auto;
+}
+
+/* Custom cursor */
+.cursor {
+width: 10px; height: 10px;
+background: var(--red);
+border-radius: 50%;
+position: fixed;
+pointer-events: none;
+z-index: 9999;
+transform: translate(-50%, -50%);
+transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease;
+}
+.cursor-ring {
+width: 36px; height: 36px;
+border: 1px solid rgba(230,50,34,0.5);
+border-radius: 50%;
+position: fixed;
+pointer-events: none;
+z-index: 9998;
+transform: translate(-50%, -50%);
+transition: transform 0.15s ease, width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
+}
+body:hover .cursor { opacity: 1; }
+
+/* Noise overlay */
+body::before {
+content: '';
+position: fixed;
+inset: 0;
+background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+pointer-events: none;
+z-index: 9990;
+opacity: 0.35;
+}
+
+/* NAV */
+nav {
+position: fixed; top: 0; left: 0; right: 0;
+z-index: 100;
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 1.5rem 3rem;
+border-bottom: 1px solid var(--border);
+background: rgba(10,10,10,0.85);
+backdrop-filter: blur(12px);
+}
+.nav-logo {
+font-family: 'Bebas Neue', sans-serif;
+font-size: 1.4rem;
+letter-spacing: 0.12em;
+color: var(--white);
+text-decoration: none;
+}
+.nav-logo span { color: var(--red); }
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a {
+font-family: 'DM Mono', monospace;
+font-size: 0.72rem;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+color: var(--muted);
+text-decoration: none;
+transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-cta {
+font-family: 'DM Mono', monospace;
+font-size: 0.72rem;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+background: var(--red);
+color: var(--white);
+border: none;
+padding: 0.6rem 1.4rem;
+cursor: pointer;
+text-decoration: none;
+transition: opacity 0.2s;
+}
+.nav-cta:hover { opacity: 0.85; }
+
+/* HERO */
+.hero {
+min-height: 100vh;
+display: grid;
+grid-template-columns: 1fr 1fr;
+align-items: center;
+padding: 8rem 3rem 4rem;
+position: relative;
+overflow: hidden;
+}
+.hero::after {
+content: '';
+position: absolute;
+right: -10%;
+top: 50%;
+transform: translateY(-50%);
+width: 55vw; height: 55vw;
+border-radius: 50%;
+background: radial-gradient(circle, rgba(230,50,34,0.07) 0%, transparent 70%);
+pointer-events: none;
+}
+.hero-tag {
+font-family: 'DM Mono', monospace;
+font-size: 0.7rem;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+color: var(--red);
+margin-bottom: 1.5rem;
+opacity: 0;
+animation: fadeUp 0.8s ease forwards 0.2s;
+}
+.hero-title {
+font-family: 'Bebas Neue', sans-serif;
+font-size: clamp(4.5rem, 8vw, 9rem);
+line-height: 0.92;
+letter-spacing: 0.02em;
+margin-bottom: 2rem;
+opacity: 0;
+animation: fadeUp 0.8s ease forwards 0.4s;
+}
+.hero-title .line-accent { color: var(--red); }
+.hero-title .line-outline {
+-webkit-text-stroke: 1px var(--white);
+color: transparent;
+}
+.hero-desc {
+font-size: 1rem;
+line-height: 1.7;
+color: var(--muted);
+max-width: 420px;
+margin-bottom: 2.5rem;
+opacity: 0;
+animation: fadeUp 0.8s ease forwards 0.6s;
+}
+.hero-actions {
+display: flex; gap: 1rem; flex-wrap: wrap;
+opacity: 0;
+animation: fadeUp 0.8s ease forwards 0.8s;
+}
+.btn-primary {
+font-family: 'DM Mono', monospace;
+font-size: 0.75rem;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+background: var(--red);
+color: var(--white);
+padding: 0.85rem 2rem;
+text-decoration: none;
+transition: opacity 0.2s;
+cursor: pointer;
+border: none;
+}
+.btn-primary:hover { opacity: 0.85; }
+.btn-outline {
+font-family: 'DM Mono', monospace;
+font-size: 0.75rem;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+background: transparent;
+color: var(--white);
+border: 1px solid rgba(245,240,232,0.25);
+padding: 0.85rem 2rem;
+text-decoration: none;
+transition: border-color 0.2s, color 0.2s;
+cursor: pointer;
+}
+.btn-outline:hover { border-color: var(--white); }
+
+/* hero right — ticker */
+.hero-right {
+display: flex;
+flex-direction: column;
+align-items: flex-end;
+gap: 1.5rem;
+opacity: 0;
+animation: fadeIn 1s ease forwards 1s;
+}
+.stat-block {
+text-align: right;
+}
+.stat-number {
+font-family: 'Bebas Neue', sans-serif;
+font-size: 3.5rem;
+line-height: 1;
+color: var(--white);
+}
+.stat-number span { color: var(--red); }
+.stat-label {
+font-family: 'DM Mono', monospace;
+font-size: 0.65rem;
+letter-spacing: 0.18em;
+text-transform: uppercase;
+color: var(--muted);
+margin-top: 0.2rem;
+}
+.hero-divider {
+width: 1px; height: 80px;
+background: var(--border);
+align-self: flex-end;
+}
+.gear-tag {
+font-family: 'DM Mono', monospace;
+font-size: 0.65rem;
+letter-spacing: 0.1em;
+color: var(--muted);
+border: 1px solid var(--border);
+padding: 0.4rem 0.85rem;
+white-space: nowrap;
+}
+
+/* MARQUEE */
+.marquee-wrap {
+overflow: hidden;
+border-top: 1px solid var(--border);
+border-bottom: 1px solid var(--border);
+padding: 1rem 0;
+background: var(--dim);
+}
+.marquee-track {
+display: flex;
+gap: 3rem;
+animation: marquee 18s linear infinite;
+width: max-content;
+}
+.marquee-item {
+font-family: 'Bebas Neue', sans-serif;
+font-size: 1.1rem;
+letter-spacing: 0.15em;
+color: var(--muted);
+white-space: nowrap;
+display: flex;
+align-items: center;
+gap: 3rem;
+}
+.marquee-item .dot { color: var(--red); font-size: 1.5rem; line-height: 0; }
+
+/* SERVICES */
+.section {
+padding: 6rem 3rem;
+}
+.section-label {
+font-family: 'DM Mono', monospace;
+font-size: 0.7rem;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+color: var(--red);
+margin-bottom: 1rem;
+}
+.section-title {
+font-family: 'Bebas Neue', sans-serif;
+font-size: clamp(2.5rem, 5vw, 4.5rem);
+line-height: 1;
+letter-spacing: 0.03em;
+margin-bottom: 3rem;
+}
+.services-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+gap: 1px;
+background: var(--border);
+border: 1px solid var(--border);
+}
+.service-card {
+background: var(--black);
+padding: 2.5rem 2rem;
+transition: background 0.3s;
+position: relative;
+overflow: hidden;
+}
+.service-card::before {
+content: '';
+position: absolute;
+bottom: 0; left: 0;
+height: 2px;
+width: 0;
+background: var(--red);
+transition: width 0.4s ease;
+}
+.service-card:hover { background: var(--dim); }
+.service-card:hover::before { width: 100%; }
+.service-num {
+font-family: 'DM Mono', monospace;
+font-size: 0.65rem;
+letter-spacing: 0.15em;
+color: var(--red);
+margin-bottom: 1.2rem;
+}
+.service-name {
+font-family: 'Bebas Neue', sans-serif;
+font-size: 1.8rem;
+letter-spacing: 0.05em;
+margin-bottom: 0.8rem;
+}
+.service-desc {
+font-size: 0.88rem;
+line-height: 1.65;
+color: var(--muted);
+margin-bottom: 1.5rem;
+}
+.service-price {
+font-family: 'DM Mono', monospace;
+font-size: 0.75rem;
+color: var(--white);
+letter-spacing: 0.05em;
+}
+.service-price strong { color: var(--red); font-size: 1rem; }
+
+/* GEAR */
+.gear-section {
+background: var(--dim);
+padding: 5rem 3rem;
+}
+.gear-list {
+display: flex;
+flex-wrap: wrap;
+gap: 1rem;
+margin-top: 2rem;
+}
+.gear-pill {
+font-family: 'DM Mono', monospace;
+font-size: 0.72rem;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+border: 1px solid var(--border);
+padding: 0.55rem 1.1rem;
+color: var(--muted);
+transition: color 0.2s, border-color 0.2s;
+}
+.gear-pill:hover { color: var(--white); border-color: rgba(245,240,232,0.4); }
+
+/* PACKAGES */
+.packages-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+gap: 1.5rem;
+margin-top: 1rem;
+}
+.package-card {
+border: 1px solid var(--border);
+padding: 2.5rem 2rem;
+position: relative;
+transition: border-color 0.3s;
+}
+.package-card:hover { border-color: rgba(230,50,34,0.5); }
+.package-card.featured {
+border-color: var(--red);
+background: rgba(230,50,34,0.04);
+}
+.featured-badge {
+position: absolute;
+top: -1px; right: 2rem;
+background: var(--red);
+font-family: 'DM Mono', monospace;
+font-size: 0.6rem;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+padding: 0.3rem 0.8rem;
+color: var(--white);
+}
+.package-name {
+font-family: 'Bebas Neue', sans-serif;
+font-size: 1.6rem;
+letter-spacing: 0.05em;
+margin-bottom: 0.5rem;
+}
+.package-price {
+font-family: 'Bebas Neue', sans-serif;
+font-size: 3rem;
+color: var(--red);
+line-height: 1;
+margin-bottom: 1.5rem;
+}
+.package-price span {
+font-family: 'DM Sans', sans-serif;
+font-size: 0.9rem;
+color: var(--muted);
+font-weight: 300;
+}
+.package-features {
+list-style: none;
+display: flex;
+flex-direction: column;
+gap: 0.65rem;
+margin-bottom: 2rem;
+}
+.package-features li {
+font-size: 0.85rem;
+color: var(--muted);
+padding-left: 1.2rem;
+position: relative;
+line-height: 1.5;
+}
+.package-features li::before {
+content: '—';
+position: absolute;
+left: 0;
+color: var(--red);
+}
+.package-btn {
+display: block;
+text-align: center;
+font-family: 'DM Mono', monospace;
+font-size: 0.7rem;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+padding: 0.8rem;
+text-decoration: none;
+border: 1px solid var(--border);
+color: var(--white);
+transition: background 0.2s, border-color 0.2s;
+cursor: pointer;
+background: transparent;
+}
+.package-btn:hover, .package-card.featured .package-btn {
+background: var(--red);
+border-color: var(--red);
+}
+
+/* SOCIAL PROOF */
+.social-section {
+background: var(--dim);
+padding: 5rem 3rem;
+text-align: center;
+}
+.platforms {
+display: flex;
+justify-content: center;
+flex-wrap: wrap;
+gap: 3rem;
+margin-top: 3rem;
+}
+.platform {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 0.5rem;
+}
+.platform-icon {
+font-size: 2rem;
+margin-bottom: 0.3rem;
+}
+.platform-stat {
+font-family: 'Bebas Neue', sans-serif;
+font-size: 2.5rem;
+color: var(--white);
+line-height: 1;
+}
+.platform-stat span { color: var(--red); }
+.platform-name {
+font-family: 'DM Mono', monospace;
+font-size: 0.65rem;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+color: var(--muted);
+}
+
+/* CTA */
+.cta-section {
+padding: 7rem 3rem;
+text-align: center;
+position: relative;
+overflow: hidden;
+}
+.cta-section::before {
+content: 'BOOK';
+position: absolute;
+font-family: 'Bebas Neue', sans-serif;
+font-size: 30vw;
+color: rgba(245,240,232,0.02);
+top: 50%; left: 50%;
+transform: translate(-50%, -50%);
+pointer-events: none;
+white-space: nowrap;
+}
+.cta-section .section-title { margin-bottom: 1rem; }
+.cta-desc {
+color: var(--muted);
+max-width: 480px;
+margin: 0 auto 2.5rem;
+line-height: 1.7;
+}
+.cta-contact {
+font-family: 'DM Mono', monospace;
+font-size: 0.75rem;
+letter-spacing: 0.1em;
+color: var(--muted);
+margin-top: 1.5rem;
+}
+.cta-contact a { color: var(--red); text-decoration: none; }
+
+/* FOOTER */
+footer {
+border-top: 1px solid var(--border);
+padding: 2rem 3rem;
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 1rem;
+}
+footer .nav-logo { font-size: 1.1rem; }
+.footer-copy {
+font-family: 'DM Mono', monospace;
+font-size: 0.65rem;
+letter-spacing: 0.1em;
+color: var(--muted);
+}
+.footer-socials { display: flex; gap: 1.5rem; }
+.footer-socials a {
+font-family: 'DM Mono', monospace;
+font-size: 0.65rem;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--muted);
+text-decoration: none;
+transition: color 0.2s;
+}
+.footer-socials a:hover { color: var(--red); }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(28px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+from { opacity: 0; }
+to   { opacity: 1; }
+}
+@keyframes marquee {
+from { transform: translateX(0); }
+to   { transform: translateX(-50%); }
+}
+
+/* SCROLL REVEAL */
+.reveal {
+opacity: 0;
+transform: translateY(30px);
+transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+opacity: 1;
+transform: translateY(0);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+nav { padding: 1.2rem 1.5rem; }
+.nav-links { display: none; }
+.hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; }
+.hero-right { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+.hero-divider { display: none; }
+.section, .gear-section, .social-section, .cta-section { padding: 4rem 1.5rem; }
+footer { padding: 1.5rem; flex-direction: column; align-items: flex-start; }
+}
+</style>
+
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+
+<nav>
+  <a href="#" class="nav-logo">Mason Burrell<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#packages">Packages</a></li>
+    <li><a href="#gear">Gear</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Book Now</a>
+</nav>
+
+<!-- HERO -->
+
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-tag">✦ Filmmaker · Editor · Audio Producer</p>
+    <h1 class="hero-title">
+      <div>STORIES</div>
+      <div class="line-accent">WORTH</div>
+      <div class="line-outline">WATCHING</div>
+    </h1>
+    <p class="hero-desc">
+      Film & audio production student at CPCC. Dean's List. Creator of narrative short films, cinematic TikTok content, and professional edits built to convert and captivate.
+    </p>
+    <div class="hero-actions">
+      <a href="#packages" class="btn-primary">See Packages</a>
+      <a href="#contact" class="btn-outline">Get a Quote</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="stat-block">
+      <div class="stat-number">5<span>K+</span></div>
+      <div class="stat-label">TikTok Followers</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="stat-block">
+      <div class="stat-number">3<span>+</span></div>
+      <div class="stat-label">Years Experience</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="gear-tag">Canon T7 &nbsp;/&nbsp; Zoom H4N &nbsp;/&nbsp; Adobe Premiere*
